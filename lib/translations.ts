@@ -39,12 +39,14 @@ export const translations = {
     login: {
       eyebrow: "WELCOME BACK", title: "A little clarity for your day.",
       body: "Sign in to see your tasks and pick up where you left off.",
-      email: "Email address", password: "Password", submit: "Sign in",
-      demoTitle: "Demo login", demoHelp: "Use these credentials to try the tracker.",
+      username: "Username", password: "Password", submit: "Sign in",
+      demoTitle: "Demo login", demoHelp: "Use the admin credentials below to manage users and tasks.",
       invalid: "That email and password do not match the demo account.",
-      session: "This demo sign-in lasts only for this page session.",
+      session: "Local demo only. Browser storage is not secure authentication.",
     },
-    reminder: {
+    management: {
+      title: "User management", description: "Add accounts and set what each person can do.", users: "Users", addUser: "Add user", username: "Username", password: "Password", role: "Role", create: "Create user", emptyUsername: "Enter a username.", admin: "Admin", employee: "Employee", changeRole: (name: string) => `Change ${name}'s role`, duplicate: "That username is already in use.", shortPassword: "Use a password with at least 8 characters.", employeeAccess: "You can complete tasks. Only admins can add tasks or manage users.", lastAdmin: "Keep at least one admin account.", adminBadge: "Admin dashboard", employeeBadge: "Employee dashboard",
+    },    reminder: {
       title: "A small reminder", body: "Your list is here to help, not hurry you. Make space for a pause between the plans.",
       footer: "Progress at your own pace",
     },
@@ -90,12 +92,14 @@ export const translations = {
     login: {
       eyebrow: "خوش آمدید", title: "برای روزتان کمی وضاحت.",
       body: "وارد شوید تا کارهایتان را ببینید و از همان‌جا ادامه دهید.",
-      email: "نشانی ایمیل", password: "رمز عبور", submit: "ورود",
-      demoTitle: "ورود آزمایشی", demoHelp: "برای آزمایش فهرست کارها از این مشخصات استفاده کنید.",
+      username: "نام کاربری", password: "رمز عبور", submit: "ورود",
+      demoTitle: "ورود آزمایشی", demoHelp: "برای مدیریت کاربران و کارها از مشخصات مدیر زیر استفاده کنید.",
       invalid: "ایمیل و رمز عبور با حساب آزمایشی مطابقت ندارد.",
-      session: "این ورود آزمایشی فقط در همین نشست صفحه فعال می‌ماند.",
+      session: "فقط نسخه آزمایشی محلی است؛ ذخیره‌سازی مرورگر، احراز هویت امن نیست.",
     },
-    reminder: {
+    management: {
+      title: "مدیریت کاربران", description: "حساب بسازید و دسترسی هر شخص را تعیین کنید.", users: "کاربران", addUser: "افزودن کاربر", username: "نام کاربری", password: "رمز عبور", role: "نقش", create: "ساخت کاربر", emptyUsername: "نام کاربری را وارد کنید.", admin: "مدیر", employee: "کارمند", changeRole: (name: string) => `تغییر نقش ${name}`, duplicate: "این نام کاربری قبلاً استفاده شده است.", shortPassword: "رمز عبور باید دست‌کم ۸ نویسه داشته باشد.", employeeAccess: "شما می‌توانید کارها را انجام‌شده علامت بزنید. افزودن کار و مدیریت کاربران فقط برای مدیر است.", lastAdmin: "دست‌کم یک حساب مدیر نگه دارید.", adminBadge: "داشبورد مدیر", employeeBadge: "داشبورد کارمند",
+    },    reminder: {
       title: "یادآوری کوچک", body: "این فهرست برای کمک به شماست، نه برای شتاب‌دادن. میان برنامه‌ها زمانی برای مکث بگذارید.",
       footer: "با آهنگ دلخواه خود پیش بروید",
     },
@@ -141,12 +145,14 @@ export const translations = {
     login: {
       eyebrow: "بېرته ښه راغلاست", title: "ستاسو ورځې ته لږ روڼتیا.",
       body: "ننوځئ، خپلې چارې وګورئ او له هماغه ځایه یې پیل کړئ.",
-      email: "برېښنالیک پته", password: "پټ نوم", submit: "ننوتل",
-      demoTitle: "ازمایښتي ننوتل", demoHelp: "د لړلیک د ازمېښت لپاره دا معلومات وکاروئ.",
+      username: "کارن نوم", password: "پټ نوم", submit: "ننوتل",
+      demoTitle: "ازمایښتي ننوتل", demoHelp: "د کارنانو او چارو د مدیریت لپاره د مدیر دا معلومات وکاروئ.",
       invalid: "دا برېښنالیک او پټ نوم له ازمایښتي حساب سره سمون نه لري.",
-      session: "دا ازمایښتي ننوتل یوازې د همدې پاڼې تر ناستې پورې وي.",
+      session: "یوازې سیمه‌ییزه ازموینه ده؛ د براوزر زېرمه خوندي ننوتل نه دي.",
     },
-    reminder: {
+    management: {
+      title: "د کارنانو اداره", description: "حسابونه جوړ او د هر کس واک وټاکئ.", users: "کارنان", addUser: "کارن زیاتول", username: "کارن نوم", password: "پټ نوم", role: "رول", create: "کارن جوړول", emptyUsername: "کارن نوم ولیکئ.", admin: "مدیر", employee: "کارکوونکی", changeRole: (name: string) => `د ${name} رول بدلول`, duplicate: "دا کارن نوم مخکې کارول شوی دی.", shortPassword: "پټ نوم باید لږ تر لږه ۸ توري ولري.", employeeAccess: "تاسو چارې بشپړولی شئ. یوازې مدیران چارې زیاتولی او کارنان اداره کولی شي.", lastAdmin: "لږ تر لږه یو مدیر حساب وساتئ.", adminBadge: "د مدیر مخپاڼه", employeeBadge: "د کارکوونکي مخپاڼه",
+    },    reminder: {
       title: "یوه وړه یادونه", body: "ستاسو لړلیک د مرستې لپاره دی، نه د بیړې لپاره. د پلانونو ترمنځ دمه وکړئ.",
       footer: "په خپل وخت مخته لاړ شئ",
     },
@@ -163,5 +169,7 @@ export const languageOptions: { code: Language; label: string; direction: "ltr" 
   { code: "fa", label: "دری", direction: "rtl" },
   { code: "ps", label: "پښتو", direction: "rtl" },
 ];
+
+
 
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
-import { type SampleTaskKey, type TaskCategoryKey } from "../lib/translations";
-import { useLanguage } from "../lib/LanguageProvider";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import AppHeader from "./AppHeader";
+import { useLanguage } from "../lib/LanguageProvider";
+import { makeUser, readStoredTasks, writeStoredTasks, type AppUser, type UserRole } from "../lib/userStore";
+import { type SampleTaskKey, type TaskCategoryKey } from "../lib/translations";
 
 type Task = {
   id: number;
@@ -25,16 +26,38 @@ const initialTasks: Task[] = [
 ];
 const filterKeys: TaskFilter[] = ["all", "progress", "completed"];
 
-export default function TaskTracker({ onLogout }: { onLogout: () => void }) {
+type TaskTrackerProps = {
+  user: AppUser;
+  users: AppUser[];
+  onUsersChange: (users: AppUser[]) => void;
+  onLogout: () => void;
+};
+
+export default function TaskTracker({ user, users, onUsersChange, onLogout }: TaskTrackerProps) {
   const { t } = useLanguage();
-  const [tasks, setTasks] = useState(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [tasksReady, setTasksReady] = useState(false);
   const [filter, setFilter] = useState<TaskFilter>("all");
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState("");
+  const [newUsername, setNewUsername] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newRole, setNewRole] = useState<UserRole>("employee");
+  const [userError, setUserError] = useState("");
+  const isAdmin = user.role === "admin";
+
+  useEffect(() => {
+    setTasks(readStoredTasks<Task[]>(initialTasks));
+    setTasksReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (tasksReady) writeStoredTasks(tasks);
+  }, [tasks, tasksReady]);
+
   const completed = tasks.filter((task) => task.done).length;
   const remaining = tasks.length - completed;
   const today = new Intl.DateTimeFormat(t.locale, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
-
   const visibleTasks = useMemo(() => tasks.filter((task) => {
     const matchesFilter = filter === "all" || (filter === "completed" ? task.done : !task.done);
     const sample = task.sampleKey ? t.tasks.sampleTasks[task.sampleKey] : undefined;
@@ -44,6 +67,7 @@ export default function TaskTracker({ onLogout }: { onLogout: () => void }) {
 
   function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!isAdmin) return;
     const title = draft.trim();
     if (!title) return;
     setTasks((current) => [...current, { id: Date.now(), customTitle: title, category: "personal", done: false }]);
@@ -54,17 +78,76 @@ export default function TaskTracker({ onLogout }: { onLogout: () => void }) {
     setTasks((current) => current.map((task) => task.id === id ? { ...task, done: !task.done } : task));
   }
 
+  async function addUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!isAdmin) return;
+    const cleanUsername = newUsername.trim();
+    if (!cleanUsername) { setUserError(t.management.emptyUsername); return; }
+    if (newPassword.length < 8) { setUserError(t.management.shortPassword); return; }
+    if (users.some((item) => item.username.toLocaleLowerCase() === cleanUsername.toLocaleLowerCase())) { setUserError(t.management.duplicate); return; }
+    const created = await makeUser(cleanUsername, newPassword, newRole);
+    onUsersChange([...users, created]);
+    setNewUsername("");
+    setNewPassword("");
+    setNewRole("employee");
+    setUserError("");
+  }
+
+  function changeRole(userId: string, role: UserRole) {
+    if (!isAdmin) return;
+    const target = users.find((item) => item.id === userId);
+    const adminCount = users.filter((item) => item.role === "admin").length;
+    if (target?.role === "admin" && role === "employee" && adminCount <= 1) {
+      setUserError(t.management.lastAdmin);
+      return;
+    }
+    onUsersChange(users.map((item) => item.id === userId ? { ...item, role } : item));
+    setUserError("");
+  }
+
   return (
     <main className="min-h-screen px-5 py-8 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-6xl">
-        <AppHeader showTagline onLogout={onLogout} />
+        <AppHeader showTagline user={user} onLogout={onLogout} />
 
-        <section className="grid gap-10 pb-16 pt-12 md:grid-cols-[1fr_270px] md:items-end md:pt-16">
-          <div>
-            <p className="mb-3 text-sm font-medium text-[#66806e]">{today}</p>
-            <h1 className="text-4xl font-semibold tracking-[-.055em] sm:text-5xl">{t.hero.makeToday} <span className="font-normal italic text-[#78917f]">{t.hero.count}</span></h1>
-            <p className="mt-4 max-w-md text-[15px] leading-7 text-[#777d76]">{t.hero.intro}</p>
+        {isAdmin ? <section className="mt-6 rounded-2xl border border-[#e9ebe7] bg-white p-5 sm:p-6">
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div><h2 className="text-lg font-semibold">{t.management.title}</h2><p className="mt-1 text-sm text-[#858a84]">{t.management.description}</p></div>
+            <span className="rounded-full bg-[#edf2ed] px-3 py-1 text-xs font-medium text-[#55705c]">{t.management.adminBadge}</span>
           </div>
+          <form onSubmit={addUser} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_180px_auto] lg:items-end">
+            <label className="block text-xs font-medium text-[#697169]">{t.management.username}
+              <input required value={newUsername} onChange={(event) => setNewUsername(event.target.value)} autoComplete="off" className="mt-1.5 w-full rounded-xl border border-[#e1e5df] px-3 py-2.5 text-sm outline-none focus:border-[#72927b]" />
+            </label>
+            <label className="block text-xs font-medium text-[#697169]">{t.management.password}
+              <input required minLength={8} type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" className="mt-1.5 w-full rounded-xl border border-[#e1e5df] px-3 py-2.5 text-sm outline-none focus:border-[#72927b]" />
+            </label>
+            <label className="block text-xs font-medium text-[#697169]">{t.management.role}
+              <select value={newRole} onChange={(event) => setNewRole(event.target.value as UserRole)} className="mt-1.5 w-full rounded-xl border border-[#e1e5df] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#72927b]">
+                <option value="employee">{t.management.employee}</option><option value="admin">{t.management.admin}</option>
+              </select>
+            </label>
+            <button className="rounded-xl bg-[#48775e] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#365f49]">{t.management.create}</button>
+          </form>
+          {userError && <p role="alert" className="mt-3 text-sm text-[#a34735]">{userError}</p>}
+          <div className="mt-6 border-t border-[#eff0ed] pt-4">
+            <h3 className="mb-3 text-sm font-semibold">{t.management.users} <span className="font-normal text-[#929790]">({users.length})</span></h3>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {users.map((item) => {
+                const isOnlyAdmin = item.role === "admin" && users.filter((candidate) => candidate.role === "admin").length === 1;
+                return <li key={item.id} className="flex min-w-0 items-center justify-between gap-3 rounded-xl bg-[#f7f8f5] px-3 py-2.5">
+                  <span className="truncate text-sm font-medium text-[#424842]">{item.username}</span>
+                  <select aria-label={t.management.changeRole(item.username)} value={item.role} onChange={(event) => changeRole(item.id, event.target.value as UserRole)} className="shrink-0 rounded-lg border border-[#e1e5df] bg-white px-2 py-1.5 text-xs" disabled={isOnlyAdmin} title={isOnlyAdmin ? t.management.lastAdmin : undefined}>
+                    <option value="employee">{t.management.employee}</option><option value="admin">{t.management.admin}</option>
+                  </select>
+                </li>;
+              })}
+            </ul>
+          </div>
+        </section> : <p className="mt-6 rounded-xl bg-[#edf2ed] px-4 py-3 text-sm text-[#55705c]">{t.management.employeeAccess}</p>}
+
+        <section className="grid gap-10 pb-12 pt-10 md:grid-cols-[1fr_270px] md:items-end md:pt-14">
+          <div><p className="mb-3 text-sm font-medium text-[#66806e]">{today}</p><h1 className="text-4xl font-semibold tracking-[-.055em] sm:text-5xl">{t.hero.makeToday} <span className="font-normal italic text-[#78917f]">{t.hero.count}</span></h1><p className="mt-4 max-w-md text-[15px] leading-7 text-[#777d76]">{t.hero.intro}</p></div>
           <div className="rounded-2xl border border-[#e9ebe7] bg-white p-5">
             <div className="mb-3 flex items-center justify-between gap-3"><span className="text-sm font-medium">{t.progress.title}</span><span className="text-xs text-[#8b9089]">{t.progress.completed(completed, tasks.length)}</span></div>
             <div className="h-2 overflow-hidden rounded-full bg-[#edf0eb]"><div className="h-full rounded-full bg-[#64866e] transition-all" style={{ width: `${tasks.length ? completed / tasks.length * 100 : 0}%` }} /></div>
@@ -76,20 +159,16 @@ export default function TaskTracker({ onLogout }: { onLogout: () => void }) {
           <div>
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div><h2 className="text-xl font-semibold tracking-tight">{t.tasks.title}</h2><p className="mt-1 text-sm text-[#898e87]">{t.tasks.subtitle}</p></div>
-              <div className="flex rounded-xl bg-[#edeee9] p-1">
-                {filterKeys.map((key) => <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key} className={`rounded-lg px-3 py-2 text-xs transition ${filter === key ? "bg-white font-medium text-[#303630] shadow-sm" : "text-[#858a84] hover:text-[#303630]"}`}>{t.tasks.filters[key]}</button>)}
-              </div>
+              <div className="flex rounded-xl bg-[#edeee9] p-1">{filterKeys.map((key) => <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key} className={`rounded-lg px-3 py-2 text-xs transition ${filter === key ? "bg-white font-medium text-[#303630] shadow-sm" : "text-[#858a84] hover:text-[#303630]"}`}>{t.tasks.filters[key]}</button>)}</div>
             </div>
 
-            <form onSubmit={addTask} className="mb-3 flex gap-2 rounded-2xl border border-[#e9ebe7] bg-white p-2 shadow-[0_2px_10px_rgba(32,35,33,.025)]">
+            {isAdmin ? <form onSubmit={addTask} className="mb-3 flex gap-2 rounded-2xl border border-[#e9ebe7] bg-white p-2 shadow-[0_2px_10px_rgba(32,35,33,.025)]">
               <span aria-hidden="true" className="flex w-10 items-center justify-center text-xl text-[#9ba49b]">＋</span>
               <input dir="auto" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={t.tasks.addPlaceholder} aria-label={t.tasks.addLabel} className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#a5aaa3]" />
               <button className="shrink-0 rounded-xl bg-[#48775e] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#365f49]">{t.tasks.addButton}</button>
-            </form>
+            </form> : null}
 
-            <label className="mb-3 flex items-center gap-2 rounded-xl border border-[#e9ebe7] bg-white px-4 py-3 text-[#858a84]">
-              <span aria-hidden="true">⌕</span><input dir="auto" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.tasks.searchPlaceholder} aria-label={t.tasks.searchPlaceholder} className="w-full bg-transparent text-sm text-[#303630] outline-none placeholder:text-[#a5aaa3]" />
-            </label>
+            <label className="mb-3 flex items-center gap-2 rounded-xl border border-[#e9ebe7] bg-white px-4 py-3 text-[#858a84]"><span aria-hidden="true">⌕</span><input dir="auto" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.tasks.searchPlaceholder} aria-label={t.tasks.searchPlaceholder} className="w-full bg-transparent text-sm text-[#303630] outline-none placeholder:text-[#a5aaa3]" /></label>
 
             <div className="overflow-hidden rounded-2xl border border-[#e9ebe7] bg-white">
               {visibleTasks.length ? visibleTasks.map((task, index) => {
@@ -108,10 +187,7 @@ export default function TaskTracker({ onLogout }: { onLogout: () => void }) {
           </div>
 
           <aside className="space-y-4">
-            <div className="rounded-2xl border border-[#e9ebe7] bg-white p-5">
-              <div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">{t.note.title}</p><p className="mt-1 text-xs text-[#969b94]">{t.note.subtitle}</p></div><span aria-hidden="true" className="text-lg">✳</span></div>
-              <p className="text-[14px] leading-6 text-[#747a73]">“{t.note.quote}”</p><p className="mt-3 text-xs text-[#9ba098]">{t.note.author}</p>
-            </div>
+            <div className="rounded-2xl border border-[#e9ebe7] bg-white p-5"><div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">{t.note.title}</p><p className="mt-1 text-xs text-[#969b94]">{t.note.subtitle}</p></div><span aria-hidden="true" className="text-lg">✳</span></div><p className="text-[14px] leading-6 text-[#747a73]">“{t.note.quote}”</p><p className="mt-3 text-xs text-[#9ba098]">{t.note.author}</p></div>
             <div className="rounded-2xl bg-[#e9eee8] p-5"><p className="text-sm font-semibold text-[#36473a]">{t.reminder.title}</p><p className="mt-2 text-sm leading-6 text-[#657466]">{t.reminder.body}</p><div className="mt-4 flex items-center gap-2 text-xs font-medium text-[#59715e]"><span aria-hidden="true">☼</span>{t.reminder.footer}</div></div>
           </aside>
         </section>
@@ -120,6 +196,5 @@ export default function TaskTracker({ onLogout }: { onLogout: () => void }) {
     </main>
   );
 }
-
 
 

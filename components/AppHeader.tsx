@@ -1,11 +1,12 @@
 "use client";
 
 import { languageOptions, type Language } from "../lib/translations";
+import type { UserRole } from "../lib/userStore";
 import { useLanguage } from "../lib/LanguageProvider";
 
-type AppHeaderProps = { showTagline?: boolean; onLogout?: () => void };
+type AppHeaderProps = { showTagline?: boolean; user?: { username: string; role: UserRole }; onLogout?: () => void };
 
-export default function AppHeader({ showTagline = false, onLogout }: AppHeaderProps) {
+export default function AppHeader({ showTagline = false, user, onLogout }: AppHeaderProps) {
   const { language, setLanguage, t, direction } = useLanguage();
 
   return (
@@ -16,6 +17,7 @@ export default function AppHeader({ showTagline = false, onLogout }: AppHeaderPr
       </a>
       <div className="flex flex-wrap items-center gap-3">
         {showTagline && <span className="hidden text-sm text-[#858a84] sm:block">{t.header.tagline}</span>}
+        {user && <div className="flex items-center gap-2 text-xs"><span className="font-medium text-[#424842]">{user.username}</span><span className="rounded-full bg-[#edf2ed] px-2.5 py-1 text-[#55705c]">{user.role === "admin" ? t.management.admin : t.management.employee}</span></div>}
         <label className="flex items-center gap-2 rounded-xl border border-[#e9ebe7] bg-white px-3 py-2 text-sm text-[#59645b]">
           <span aria-hidden="true">◎</span><span className="sr-only">{t.header.language}</span>
           <select aria-label={t.header.language} value={language} onChange={(event) => setLanguage(event.target.value as Language)} dir={direction} className="max-w-28 cursor-pointer bg-transparent outline-none">
