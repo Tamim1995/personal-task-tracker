@@ -50,6 +50,9 @@ export const translations = {
       title: "A small reminder", body: "Your list is here to help, not hurry you. Make space for a pause between the plans.",
       footer: "Progress at your own pace",
     },
+    modules: { title: "Modules", dashboard: "Tasks", users: "User management", calendar: "Date & time converter", instructions: "Instructions", open: "Open menu", close: "Close menu" },
+    calendar: { title: "Date and time converter", description: "Convert a local date and time across three calendars.", date: "Date", time: "Time", miladi: "Miladi (Gregorian)", shamsi: "Shamsi (Persian)", qamari: "Qamari (Islamic)", note: "Islamic dates may vary from official moon-sighting calendars." },
+    instructions: { title: "Instructions", description: "Training videos and reference documents.", uploadVideo: "Upload video", youtubeLink: "Add YouTube link", uploadPdf: "Upload PDF", empty: "No instructions have been added yet.", invalidYoutube: "Enter a valid YouTube video link.", chooseFile: "Choose a file to continue.", pdfOnly: "Choose a PDF file.", videoOnly: "Choose a video file.", storageError: "Could not access browser storage. Please try again.", selectFile: "Choose file", displayName: "Display name (optional)", youtubeUrl: "YouTube URL", cancel: "Cancel", save: "Save", close: "Close", openPdf: "Open PDF" },
     footer: "A softer way to get things done.",
   },
   fa: {
@@ -103,6 +106,9 @@ export const translations = {
       title: "یادآوری کوچک", body: "این فهرست برای کمک به شماست، نه برای شتاب‌دادن. میان برنامه‌ها زمانی برای مکث بگذارید.",
       footer: "با آهنگ دلخواه خود پیش بروید",
     },
+    modules: { title: "بخش‌ها", dashboard: "کارها", users: "مدیریت کاربران", calendar: "مبدل تاریخ و زمان", instructions: "راهنماها", open: "بازکردن فهرست", close: "بستن فهرست" },
+    calendar: { title: "مبدل تاریخ و زمان", description: "یک تاریخ و زمان محلی را در سه گاه‌شمار ببینید.", date: "تاریخ", time: "زمان", miladi: "میلادی", shamsi: "شمسی", qamari: "قمری", note: "تاریخ اسلامی ممکن است با تقویم‌های رسمی رؤیت ماه تفاوت داشته باشد." },
+    instructions: { title: "راهنماها", description: "ویدیوهای آموزشی و اسناد مرجع.", uploadVideo: "بارگذاری ویدیو", youtubeLink: "افزودن پیوند یوتیوب", uploadPdf: "بارگذاری PDF", empty: "هنوز راهنمایی افزوده نشده است.", invalidYoutube: "پیوند معتبر ویدیوی یوتیوب را وارد کنید.", chooseFile: "برای ادامه یک پرونده انتخاب کنید.", pdfOnly: "یک پرونده PDF انتخاب کنید.", videoOnly: "یک پرونده ویدیویی انتخاب کنید.", storageError: "دسترسی به ذخیره‌سازی مرورگر ممکن نشد. دوباره تلاش کنید.", selectFile: "انتخاب پرونده", displayName: "نام نمایشی (اختیاری)", youtubeUrl: "نشانی یوتیوب", cancel: "لغو", save: "ذخیره", close: "بستن", openPdf: "بازکردن PDF" },
     footer: "راهی آرام‌تر برای انجام کارها.",
   },
   ps: {
@@ -156,6 +162,9 @@ export const translations = {
       title: "یوه وړه یادونه", body: "ستاسو لړلیک د مرستې لپاره دی، نه د بیړې لپاره. د پلانونو ترمنځ دمه وکړئ.",
       footer: "په خپل وخت مخته لاړ شئ",
     },
+    modules: { title: "برخې", dashboard: "چارې", users: "د کارنانو اداره", calendar: "د نېټې او وخت بدلوونکی", instructions: "لارښوونې", open: "غورنۍ پرانیستل", close: "غورنۍ تړل" },
+    calendar: { title: "د نېټې او وخت بدلوونکی", description: "یوه سیمه‌ییزه نېټه او وخت په درېیو کلیزونو کې وګورئ.", date: "نېټه", time: "وخت", miladi: "میلادي", shamsi: "شمسي", qamari: "قمري", note: "اسلامي نېټه د رسمي سپوږمۍ لیدلو کلیزونو سره توپیر لرلی شي." },
+    instructions: { title: "لارښوونې", description: "ښوونیزې ویډیوګانې او د مراجعې اسناد.", uploadVideo: "ویډیو پورته کول", youtubeLink: "د یوټیوب لینک زیاتول", uploadPdf: "PDF پورته کول", empty: "تر اوسه لارښوونې نه دي زیاتې شوې.", invalidYoutube: "د یوټیوب ویډیو سم لینک ولیکئ.", chooseFile: "د دوام لپاره فایل وټاکئ.", pdfOnly: "PDF فایل وټاکئ.", videoOnly: "ویډیو فایل وټاکئ.", storageError: "د براوزر زېرمه نه پرانیستل کېږي. بیا هڅه وکړئ.", selectFile: "فایل ټاکل", displayName: "ښکاره نوم (اختیاري)", youtubeUrl: "د یوټیوب پته", cancel: "لغوه", save: "ساتل", close: "تړل", openPdf: "PDF پرانیستل" },
     footer: "د چارو د ترسره کولو یوه ارامه لاره.",
   },
 } as const;

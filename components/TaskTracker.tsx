@@ -5,6 +5,7 @@ import AppHeader from "./AppHeader";
 import { useLanguage } from "../lib/LanguageProvider";
 import { makeUser, readStoredTasks, writeStoredTasks, type AppUser, type UserRole } from "../lib/userStore";
 import { type SampleTaskKey, type TaskCategoryKey } from "../lib/translations";
+import ModulesWorkspace from "./ModulesWorkspace";
 
 type Task = {
   id: number;
@@ -44,7 +45,11 @@ export default function TaskTracker({ user, users, onUsersChange, onLogout }: Ta
   const [newPassword, setNewPassword] = useState("");
   const [newRole, setNewRole] = useState<UserRole>("employee");
   const [userError, setUserError] = useState("");
+  const [activeModule, setActiveModule] = useState<"dashboard" | "users" | "calendar" | "instructions">("dashboard");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const isAdmin = user.role === "admin";
+
+  useEffect(() => { if (!isAdmin && activeModule === "users") setActiveModule("dashboard"); }, [isAdmin, activeModule]);
 
   useEffect(() => {
     setTasks(readStoredTasks<Task[]>(initialTasks));
@@ -108,9 +113,16 @@ export default function TaskTracker({ user, users, onUsersChange, onLogout }: Ta
   return (
     <main className="min-h-screen px-5 py-8 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-6xl">
-        <AppHeader showTagline user={user} onLogout={onLogout} />
+        <AppHeader showTagline user={user} onLogout={onLogout} sidebarOpen={sidebarOpen} onSidebarToggle={() => setSidebarOpen((open) => !open)} />
 
-        {isAdmin ? <section className="mt-6 rounded-2xl border border-[#e9ebe7] bg-white p-5 sm:p-6">
+        <div className={`mt-6 grid gap-6 ${sidebarOpen ? "lg:grid-cols-[230px_minmax(0,1fr)]" : "grid-cols-1"}`}>
+        {sidebarOpen && <nav aria-label={t.modules.title} className="h-fit rounded-2xl border border-[#e9ebe7] bg-white p-3">
+          <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[#929790]">{t.modules.title}</p>
+          {(["dashboard", ...(isAdmin ? ["users"] : []), "calendar", "instructions"] as ("dashboard" | "users" | "calendar" | "instructions")[]).map((module) => <button key={module} onClick={() => setActiveModule(module)} aria-current={activeModule === module ? "page" : undefined} className={`mb-1 block w-full rounded-xl px-3 py-2.5 text-start text-sm ${activeModule === module ? "bg-[#edf2ed] font-medium text-[#365f49]" : "text-[#59645b] hover:bg-[#f7f8f5]"}`}>{t.modules[module]}</button>)}
+        </nav>}
+        <div className="min-w-0">
+
+        {activeModule === "users" && isAdmin ? <section className="rounded-2xl border border-[#e9ebe7] bg-white p-5 sm:p-6">
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div><h2 className="text-lg font-semibold">{t.management.title}</h2><p className="mt-1 text-sm text-[#858a84]">{t.management.description}</p></div>
             <span className="rounded-full bg-[#edf2ed] px-3 py-1 text-xs font-medium text-[#55705c]">{t.management.adminBadge}</span>
@@ -144,8 +156,11 @@ export default function TaskTracker({ user, users, onUsersChange, onLogout }: Ta
               })}
             </ul>
           </div>
-        </section> : <p className="mt-6 rounded-xl bg-[#edf2ed] px-4 py-3 text-sm text-[#55705c]">{t.management.employeeAccess}</p>}
+        </section> : null}
 
+        {activeModule === "calendar" || activeModule === "instructions" ? <ModulesWorkspace isAdmin={isAdmin} /> : null}
+
+        {activeModule === "dashboard" && <>
         <section className="grid gap-10 pb-12 pt-10 md:grid-cols-[1fr_270px] md:items-end md:pt-14">
           <div><p className="mb-3 text-sm font-medium text-[#66806e]">{today}</p><h1 className="text-4xl font-semibold tracking-[-.055em] sm:text-5xl">{t.hero.makeToday} <span className="font-normal italic text-[#78917f]">{t.hero.count}</span></h1><p className="mt-4 max-w-md text-[15px] leading-7 text-[#777d76]">{t.hero.intro}</p></div>
           <div className="rounded-2xl border border-[#e9ebe7] bg-white p-5">
@@ -191,6 +206,9 @@ export default function TaskTracker({ user, users, onUsersChange, onLogout }: Ta
             <div className="rounded-2xl bg-[#e9eee8] p-5"><p className="text-sm font-semibold text-[#36473a]">{t.reminder.title}</p><p className="mt-2 text-sm leading-6 text-[#657466]">{t.reminder.body}</p><div className="mt-4 flex items-center gap-2 text-xs font-medium text-[#59715e]"><span aria-hidden="true">☼</span>{t.reminder.footer}</div></div>
           </aside>
         </section>
+        </>}
+        </div>
+        </div>
         <footer className="mt-12 border-t border-[#e9ebe7] py-5 text-center text-xs text-[#a0a59f]">{t.footer}</footer>
       </div>
     </main>

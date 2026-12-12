@@ -4,9 +4,9 @@ import { languageOptions, type Language } from "../lib/translations";
 import type { UserRole } from "../lib/userStore";
 import { useLanguage } from "../lib/LanguageProvider";
 
-type AppHeaderProps = { showTagline?: boolean; user?: { username: string; role: UserRole }; onLogout?: () => void };
+type AppHeaderProps = { showTagline?: boolean; user?: { username: string; role: UserRole }; onLogout?: () => void; sidebarOpen?: boolean; onSidebarToggle?: () => void };
 
-export default function AppHeader({ showTagline = false, user, onLogout }: AppHeaderProps) {
+export default function AppHeader({ showTagline = false, user, onLogout, sidebarOpen, onSidebarToggle }: AppHeaderProps) {
   const { language, setLanguage, t, direction } = useLanguage();
 
   return (
@@ -16,6 +16,7 @@ export default function AppHeader({ showTagline = false, user, onLogout }: AppHe
         <span>daymark</span><span className="ms-1 text-xs font-normal tracking-normal text-[#929790]">{t.header.personal}</span>
       </a>
       <div className="flex flex-wrap items-center gap-3">
+        {onSidebarToggle && <button type="button" aria-expanded={sidebarOpen} aria-label={sidebarOpen ? t.modules.close : t.modules.open} onClick={onSidebarToggle} className="rounded-xl border border-[#e9ebe7] bg-white px-3 py-2 text-sm text-[#59645b]">☰ <span className="hidden sm:inline">{sidebarOpen ? t.modules.close : t.modules.open}</span></button>}
         {showTagline && <span className="hidden text-sm text-[#858a84] sm:block">{t.header.tagline}</span>}
         {user && <div className="flex items-center gap-2 text-xs"><span className="font-medium text-[#424842]">{user.username}</span><span className="rounded-full bg-[#edf2ed] px-2.5 py-1 text-[#55705c]">{user.role === "admin" ? t.management.admin : t.management.employee}</span></div>}
         <label className="flex items-center gap-2 rounded-xl border border-[#e9ebe7] bg-white px-3 py-2 text-sm text-[#59645b]">
