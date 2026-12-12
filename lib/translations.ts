@@ -2,7 +2,7 @@ export const translations = {
   en: {
     locale: "en-US",
     meta: { title: "Daymark — Personal task tracker", description: "A calm, focused space to keep your day moving." },
-    header: { personal: "PERSONAL", tagline: "Your space, at your pace", language: "Choose language" },
+    header: { personal: "PERSONAL", tagline: "Your space, at your pace", language: "Choose language", logout: "Sign out" },
     hero: {
       makeToday: "Make today", count: "count.",
       intro: "A little progress adds up. Take a breath, find your focus, and start where you are.",
@@ -36,6 +36,14 @@ export const translations = {
       title: "A note to yourself", subtitle: "A gentle reminder for today",
       quote: "You don’t have to see the whole staircase, just take the first step.", author: "— Martin Luther King Jr.",
     },
+    login: {
+      eyebrow: "WELCOME BACK", title: "A little clarity for your day.",
+      body: "Sign in to see your tasks and pick up where you left off.",
+      email: "Email address", password: "Password", submit: "Sign in",
+      demoTitle: "Demo login", demoHelp: "Use these credentials to try the tracker.",
+      invalid: "That email and password do not match the demo account.",
+      session: "This demo sign-in lasts only for this page session.",
+    },
     reminder: {
       title: "A small reminder", body: "Your list is here to help, not hurry you. Make space for a pause between the plans.",
       footer: "Progress at your own pace",
@@ -45,7 +53,7 @@ export const translations = {
   fa: {
     locale: "fa-AF",
     meta: { title: "دی‌مارک — فهرست کارهای شخصی", description: "فضایی آرام و متمرکز برای پیش بردن کارهای روزانه." },
-    header: { personal: "شخصی", tagline: "فضای شما، با آهنگ دلخواه شما", language: "انتخاب زبان" },
+    header: { personal: "شخصی", tagline: "فضای شما، با آهنگ دلخواه شما", language: "انتخاب زبان", logout: "خروج" },
     hero: {
       makeToday: "امروز را", count: "به‌یادماندنی کنید.",
       intro: "پیشرفت‌های کوچک روی هم جمع می‌شوند. نفسی تازه کنید، تمرکزتان را پیدا کنید و از همین‌جا آغاز کنید.",
@@ -79,6 +87,14 @@ export const translations = {
       title: "یادداشتی برای خودتان", subtitle: "یادآوری آرامی برای امروز",
       quote: "لازم نیست تمام پله‌ها را ببینید؛ فقط نخستین گام را بردارید.", author: "— مارتین لوتر کینگ جونیور",
     },
+    login: {
+      eyebrow: "خوش آمدید", title: "برای روزتان کمی وضاحت.",
+      body: "وارد شوید تا کارهایتان را ببینید و از همان‌جا ادامه دهید.",
+      email: "نشانی ایمیل", password: "رمز عبور", submit: "ورود",
+      demoTitle: "ورود آزمایشی", demoHelp: "برای آزمایش فهرست کارها از این مشخصات استفاده کنید.",
+      invalid: "ایمیل و رمز عبور با حساب آزمایشی مطابقت ندارد.",
+      session: "این ورود آزمایشی فقط در همین نشست صفحه فعال می‌ماند.",
+    },
     reminder: {
       title: "یادآوری کوچک", body: "این فهرست برای کمک به شماست، نه برای شتاب‌دادن. میان برنامه‌ها زمانی برای مکث بگذارید.",
       footer: "با آهنگ دلخواه خود پیش بروید",
@@ -88,7 +104,7 @@ export const translations = {
   ps: {
     locale: "ps-AF",
     meta: { title: "ډې‌مارک — شخصي دندو لړلیک", description: "د ورځنیو چارو د پرمخ وړلو لپاره ارام او متمرکز ځای." },
-    header: { personal: "شخصي", tagline: "ستاسو ځای، ستاسو په خوښه", language: "ژبه وټاکئ" },
+    header: { personal: "شخصي", tagline: "ستاسو ځای، ستاسو په خوښه", language: "ژبه وټاکئ", logout: "وتل" },
     hero: {
       makeToday: "نن ورځ", count: "ځانګړې کړئ.",
       intro: "وړه لاسته راوړنه هم ارزښت لري. ساه واخلئ، خپل تمرکز ومومئ او له همدې ځایه پیل وکړئ.",
@@ -122,6 +138,14 @@ export const translations = {
       title: "ځان ته یو یادښت", subtitle: "د نن ورځې لپاره یوه نرمه یادونه",
       quote: "اړینه نه ده چې ټولې زینې ووینئ؛ یوازې لومړی ګام واخلئ.", author: "— مارټین لوتر کینګ جونیئر",
     },
+    login: {
+      eyebrow: "بېرته ښه راغلاست", title: "ستاسو ورځې ته لږ روڼتیا.",
+      body: "ننوځئ، خپلې چارې وګورئ او له هماغه ځایه یې پیل کړئ.",
+      email: "برېښنالیک پته", password: "پټ نوم", submit: "ننوتل",
+      demoTitle: "ازمایښتي ننوتل", demoHelp: "د لړلیک د ازمېښت لپاره دا معلومات وکاروئ.",
+      invalid: "دا برېښنالیک او پټ نوم له ازمایښتي حساب سره سمون نه لري.",
+      session: "دا ازمایښتي ننوتل یوازې د همدې پاڼې تر ناستې پورې وي.",
+    },
     reminder: {
       title: "یوه وړه یادونه", body: "ستاسو لړلیک د مرستې لپاره دی، نه د بیړې لپاره. د پلانونو ترمنځ دمه وکړئ.",
       footer: "په خپل وخت مخته لاړ شئ",
@@ -139,3 +163,5 @@ export const languageOptions: { code: Language; label: string; direction: "ltr" 
   { code: "fa", label: "دری", direction: "rtl" },
   { code: "ps", label: "پښتو", direction: "rtl" },
 ];
+
+
